@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disc Sales System - Mfumo wa Usimamizi wa Mauzo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Firebase SDKs Version 9 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBsxbrUovgtQD5JNqEQAhsqtvILd-W2oKc",
+            authDomain: "onesmo-68fce.firebaseapp.com",
+            projectId: "onesmo-68fce",
+            storageBucket: "onesmo-68fce.firebasestorage.app",
+            messagingSenderId: "287426376926",
+            appId: "1:287426376926:web:0f59a8d5ac967b35ba7e4f",
+            measurementId: "G-LFVYT95K1R"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // Make Firebase available globally
+        window.firebase = {
+            auth,
+            authFunctions: {
+                onAuthStateChanged
+            }
+        };
+
+        console.log('✅ Firebase initialized successfully');
+    </script>
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #f43f5e;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+
+        body { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            min-height: 100vh; 
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .bg-bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .bubble-1 { width: 80px; height: 80px; top: 10%; left: 10%; animation-delay: 0s; }
+        .bubble-2 { width: 120px; height: 120px; top: 60%; left: 80%; animation-delay: 2s; }
+        .bubble-3 { width: 60px; height: 60px; top: 80%; left: 20%; animation-delay: 4s; }
+        .bubble-4 { width: 100px; height: 100px; top: 20%; left: 70%; animation-delay: 1s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .hero-section { 
+            min-height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            padding: 2rem 0; 
+        }
+
+        .glass-card { 
+            background: rgba(255,255,255,0.1); 
+            backdrop-filter: blur(20px); 
+            border-radius: 24px; 
+            border: 1px solid rgba(255,255,255,0.2); 
+            padding: 3rem; 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo-container { 
+            text-align: center; 
+            margin-bottom: 3rem; 
+        }
+
+        .logo-icon { 
+            width: 100px; 
+            height: 100px; 
+            background: linear-gradient(135deg, #8b5cf6, #6366f1); 
+            border-radius: 20px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 3rem; 
+            color: white; 
+            margin: 0 auto 1.5rem; 
+            box-shadow: 0 15px 40px rgba(99,102,241,0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo-text { 
+            font-size: 3.5rem; 
+            font-weight: 800; 
+            margin-bottom: 0.5rem; 
+            background: linear-gradient(135deg, #ffffff, #e0e7ff); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
+
+        .logo-subtitle { 
+            font-size: 1.3rem; 
+            opacity: 0.9; 
+            margin-bottom: 2rem; 
+        }
+
+        .feature-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 1.5rem; 
+            margin: 3rem 0; 
+        }
+
+        .feature-card { 
+            background: rgba(255,255,255,0.1); 
+            border-radius: 16px; 
+            padding: 2rem; 
+            text-align: center; 
+            border: 1px solid rgba(255,255,255,0.2); 
+            transition: all 0.3s ease;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feature-card:hover { 
+            transform: translateY(-5px); 
+            background: rgba(255,255,255,0.15);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .feature-icon { 
+            width: 60px; 
+            height: 60px; 
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); 
+            border-radius: 12px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 1.5rem; 
+            color: white; 
+            margin: 0 auto 1rem; 
+        }
+
+        .btn-custom { 
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark)); 
+            border: none; 
+            border-radius: 12px; 
+            padding: 15px 30px; 
+            font-size: 1.1rem; 
+            font-weight: 600; 
+            color: white; 
+            text-decoration: none; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 0.5rem; 
+            transition: all 0.3s ease; 
+            margin: 0.5rem; 
+        }
+
+        .btn-custom:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 10px 30px rgba(99,102,241,0.4); 
+            color: white; 
+        }
+
+        .btn-outline-custom { 
+            background: transparent; 
+            border: 2px solid rgba(255,255,255,0.3); 
+            border-radius: 12px; 
+            padding: 15px 30px; 
+            font-size: 1.1rem; 
+            font-weight: 600; 
+            color: white; 
+            text-decoration: none; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 0.5rem; 
+            transition: all 0.3s ease; 
+            margin: 0.5rem; 
+        }
+
+        .btn-outline-custom:hover { 
+            background: rgba(255,255,255,0.1); 
+            border-color: rgba(255,255,255,0.5); 
+            color: white; 
+            transform: translateY(-2px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .language-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .lang-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .lang-btn:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        /* Mobile-specific styles */
+        @media (max-width: 768px) {
+            .glass-card { 
+                padding: 2rem 1.5rem; 
+                margin: 1rem;
+            }
+
+            .logo-text { 
+                font-size: 2.5rem; 
+            }
+
+            .logo-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 2.5rem;
+            }
+
+            .logo-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .feature-grid { 
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                margin: 2rem 0;
+            }
+
+            .feature-card {
+                padding: 1.5rem;
+            }
+
+            .btn-custom, .btn-outline-custom {
+                padding: 12px 24px;
+                font-size: 1rem;
+                margin: 0.25rem;
+                display: block;
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.5rem;
+            }
+
+            .stat-number {
+                font-size: 1.5rem;
+            }
+
+            .language-switcher {
+                position: relative;
+                top: auto;
+                right: auto;
+                text-align: center;
+                margin-bottom: 1rem;
+            }
+
+            .lang-btn {
+                position: static;
+                display: inline-block;
+            }
+
+            .hero-section {
+                padding: 1rem 0;
+                min-height: 100vh;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 1.5rem;
+                border-radius: 20px;
+            }
+
+            .logo-text {
+                font-size: 2rem;
+            }
+
+            .logo-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 2rem;
+            }
+
+            .feature-card {
+                padding: 1.25rem;
+            }
+
+            .btn-custom, .btn-outline-custom {
+                padding: 10px 20px;
+                font-size: 0.95rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Ensure content fits on small screens */
+        @media (max-height: 700px) {
+            .hero-section {
+                padding-top: 2rem;
+                padding-bottom: 2rem;
+            }
+
+            .glass-card {
+                margin: 1rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="bg-bubble bubble-1"></div>
+        <div class="bg-bubble bubble-2"></div>
+        <div class="bg-bubble bubble-3"></div>
+        <div class="bg-bubble bubble-4"></div>
+    </div>
+
+    <!-- Language Switcher -->
+    <div class="language-switcher">
+        <button class="lang-btn" onclick="toggleLanguage()">
+            <i class="fas fa-globe"></i> 
+            <span id="langText">English</span>
+        </button>
+    </div>
+
+    <div class="container">
+        <div class="hero-section">
+            <div class="glass-card w-100">
+                <div class="logo-container">
+                    <div class="logo-icon"><i class="fas fa-compact-disc"></i></div>
+                    <div class="logo-text" id="mainTitle">DISC SALES</div>
+                    <div class="logo-subtitle" id="subTitle">Mfumo wa Usimamizi wa Mauzo ya Cutting Discs</div>
+                </div>
+
+                <div class="text-center mb-5">
+                    <p class="lead mb-4" style="font-size: 1.2rem;" id="description">
+                        Mfumo wa kisasa wa kusimamia mauzo, bidhaa, na watumiaji kwa urahisi na usalama.
+                    </p>
+                    <div class="mb-4">
+                        <a href="login.html" class="btn-custom"><i class="fas fa-sign-in-alt"></i> <span id="loginBtn">Ingia kwenye Mfumo</span></a>
+                        <a href="register.html" class="btn-outline-custom"><i class="fas fa-user-plus"></i> <span id="registerBtn">Jisajili</span></a>
+                    </div>
+                </div>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-cash-register"></i></div>
+                        <h4 id="feature1Title">POS System</h4>
+                        <p id="feature1Desc">Mfumo wa mauzo wa kisasa na risiti</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-boxes"></i></div>
+                        <h4 id="feature2Title">Usimamizi wa Bidhaa</h4>
+                        <p id="feature2Desc">Dhibiti stock na bei za bidhaa zako</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                        <h4 id="feature3Title">Ripoti za Mauzo</h4>
+                        <p id="feature3Desc">Takwimu za mauzo na uchambuzi</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-users-cog"></i></div>
+                        <h4 id="feature4Title">Usimamizi wa Watumiaji</h4>
+                        <p id="feature4Desc">Dhibiti wahusika na ruhusa</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number text-warning">100%</div>
+                        <div class="small" id="stat1Text">Free & Open Source</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number text-success">24/7</div>
+                        <div class="small" id="stat2Text">Inafanya Kazi</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number text-info">Easy</div>
+                        <div class="small" id="stat3Text">Kutumia</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number text-danger">Secure</div>
+                        <div class="small" id="stat4Text">Na Salama</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Wait for Firebase to load
+        setTimeout(() => {
+            if (!window.firebase) {
+                console.error('Firebase haijaweza kubeba. Tafadhali angalia muunganisho wako wa mtandao.');
+            }
+        }, 2000);
+
+        // Language state
+        let currentLanguage = 'sw';
+
+        // Language toggle function
+        function toggleLanguage() {
+            currentLanguage = currentLanguage === 'sw' ? 'en' : 'sw';
+            updateLanguage();
+        }
+
+        // Update all text based on current language
+        function updateLanguage() {
+            const texts = {
+                sw: {
+                    mainTitle: 'DISC SALES',
+                    subTitle: 'Mfumo wa Usimamizi wa Mauzo ya Cutting Discs',
+                    description: 'Mfumo wa kisasa wa kusimamia mauzo, bidhaa, na watumiaji kwa urahisi na usalama.',
+                    loginBtn: 'Ingia kwenye Mfumo',
+                    registerBtn: 'Jisajili',
+                    feature1Title: 'POS System',
+                    feature1Desc: 'Mfumo wa mauzo wa kisasa na risiti',
+                    feature2Title: 'Usimamizi wa Bidhaa',
+                    feature2Desc: 'Dhibiti stock na bei za bidhaa zako',
+                    feature3Title: 'Ripoti za Mauzo',
+                    feature3Desc: 'Takwimu za mauzo na uchambuzi',
+                    feature4Title: 'Usimamizi wa Watumiaji',
+                    feature4Desc: 'Dhibiti wahusika na ruhusa',
+                    stat1Text: 'Free & Open Source',
+                    stat2Text: 'Inafanya Kazi',
+                    stat3Text: 'Kutumia',
+                    stat4Text: 'Na Salama',
+                    lang: 'English'
+                },
+                en: {
+                    mainTitle: 'DISC SALES',
+                    subTitle: 'Cutting Discs Sales Management System',
+                    description: 'Modern system for managing sales, products, and users with ease and security.',
+                    loginBtn: 'Login to System',
+                    registerBtn: 'Register',
+                    feature1Title: 'POS System',
+                    feature1Desc: 'Modern sales system with receipts',
+                    feature2Title: 'Product Management',
+                    feature2Desc: 'Control stock and product prices',
+                    feature3Title: 'Sales Reports',
+                    feature3Desc: 'Sales statistics and analysis',
+                    feature4Title: 'User Management',
+                    feature4Desc: 'Manage roles and permissions',
+                    stat1Text: 'Free & Open Source',
+                    stat2Text: '24/7 Operation',
+                    stat3Text: 'Easy to Use',
+                    stat4Text: 'Secure & Safe',
+                    lang: 'Kiswahili'
+                }
+            };
+
+            const lang = texts[currentLanguage];
+            
+            // Update all text elements
+            document.getElementById('mainTitle').textContent = lang.mainTitle;
+            document.getElementById('subTitle').textContent = lang.subTitle;
+            document.getElementById('description').textContent = lang.description;
+            document.getElementById('loginBtn').textContent = lang.loginBtn;
+            document.getElementById('registerBtn').textContent = lang.registerBtn;
+            document.getElementById('feature1Title').textContent = lang.feature1Title;
+            document.getElementById('feature1Desc').textContent = lang.feature1Desc;
+            document.getElementById('feature2Title').textContent = lang.feature2Title;
+            document.getElementById('feature2Desc').textContent = lang.feature2Desc;
+            document.getElementById('feature3Title').textContent = lang.feature3Title;
+            document.getElementById('feature3Desc').textContent = lang.feature3Desc;
+            document.getElementById('feature4Title').textContent = lang.feature4Title;
+            document.getElementById('feature4Desc').textContent = lang.feature4Desc;
+            document.getElementById('stat1Text').textContent = lang.stat1Text;
+            document.getElementById('stat2Text').textContent = lang.stat2Text;
+            document.getElementById('stat3Text').textContent = lang.stat3Text;
+            document.getElementById('stat4Text').textContent = lang.stat4Text;
+            document.getElementById('langText').textContent = lang.lang;
+        }
+
+        // Check if user is already logged in
+        setTimeout(() => {
+            if (window.firebase && window.firebase.authFunctions) {
+                const { onAuthStateChanged } = window.firebase.authFunctions;
+                
+                onAuthStateChanged(window.firebase.auth, (user) => {
+                    if (user) {
+                        console.log('User is logged in:', user.email);
+                        // Optional: Show different message for logged in users
+                        const loginBtn = document.querySelector('.btn-custom');
+                        if (loginBtn) {
+                            loginBtn.innerHTML = `<i class="fas fa-tachometer-alt"></i> <span id="loginBtn">${currentLanguage === 'sw' ? 'Nenda Dashibodi' : 'Go to Dashboard'}</span>`;
+                            loginBtn.href = 'dashboard.html';
+                        }
+                    } else {
+                        console.log('No user logged in');
+                    }
+                });
+            }
+        }, 1000);
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Disc Sales System - Landing Page Loaded');
+            updateLanguage(); // Initialize language
+        });
+    </script>
+</body>
+</html>
